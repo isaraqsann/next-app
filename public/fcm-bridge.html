@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FCM Bridge</title>
+</head>
+<body>
+
+<button id="enable">Register FCM</button>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging.js";
+
+// Firebase config
+const app = initializeApp({
+  apiKey: "AIzaSyBM8fqWaUQuZK6i2O34I6XRh9XbylA42Ks",
+  projectId: "fleet-management-system-480308",
+  messagingSenderId: "710551258034",
+  appId: "1:710551258034:web:8726d26b3d890283761aab",
+});
+
+const messaging = getMessaging(app);
+
+document.getElementById("enable").onclick = async () => {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return;
+
+  // ✅ Register service worker dulu
+  const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+
+  // ✅ Ambil token pakai SW
+  const token = await getToken(messaging, {
+    vapidKey: "BHWTmQlRQkZyACZh8ag1aUZkg5-vfczpj6VUZ6r9g979zLeIQiiHPbt30TNPk2wFGuwPu6vuA7Rh-SnlkcjgJ6w",
+    serviceWorkerRegistration: sw,
+  });
+
+  // ✅ Tampilkan token di console dan alert
+  console.log("FCM Token:", token);
+  alert("FCM Token:\n" + token);
+};
+</script>
+
+</body>
+</html>
